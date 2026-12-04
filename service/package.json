@@ -19,6 +19,10 @@
     "url": "https://github.com/DEFRA/ipaffs-redirect-handler"
   },
   "dependencies": {
+    "@azure/monitor-opentelemetry-exporter": "1.0.0-beta.32",
+    "@opentelemetry/api": "1.9.0",
+    "@opentelemetry/resources": "2.12.0",
+    "@opentelemetry/sdk-trace": "2.12.0",
     "express": "^5.2.1"
   },
   "engines": {

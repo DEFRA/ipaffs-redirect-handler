@@ -25,6 +25,12 @@ in order:
 
 `VERSION` may be set to change the version reported at startup.
 
+Set `APPLICATIONINSIGHTS_CONNECTION_STRING` and `POD_NAMESPACE` to enable request
+telemetry for `GET /login` and `POST /return`. Each record contains the route,
+status and duration, with the cloud role `ms-identity-redirect-handler` and the
+`k8s.namespace.name` dimension. Telemetry excludes OAuth query parameters, form
+fields, headers and redirect URLs.
+
 ### Running locally
 
 ```bash

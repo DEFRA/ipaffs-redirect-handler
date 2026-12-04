@@ -1,6 +1,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const express = require("express");
+const { createRequestTelemetry } = require("./request-telemetry");
 
 const PORT = 8000;
 const version = process.env.VERSION || "dev";
@@ -144,9 +145,13 @@ function returnHandler(req, res) {
   res.type("text/html; charset=utf-8").send(out);
 }
 
-function createApp() {
+function createApp(requestTelemetry) {
   const app = express();
   app.disable("x-powered-by");
+  if (requestTelemetry) {
+    app.get("/login", requestTelemetry.trackRequest);
+    app.post("/return", requestTelemetry.trackRequest);
+  }
   app.use(express.urlencoded({ extended: false }));
   app.all("/login", loginHandler);
   app.all("/return", returnHandler);
@@ -154,13 +159,23 @@ function createApp() {
 }
 
 function start(port = PORT) {
-  const server = createApp().listen(port, () => {
+  const requestTelemetry = createRequestTelemetry(process.env.POD_NAMESPACE, {
+    connectionString: process.env.APPLICATIONINSIGHTS_CONNECTION_STRING,
+  });
+  const server = createApp(requestTelemetry).listen(port, () => {
     console.log(`ipaffs-redirect-handler ${version} is running on port ${port}`);
   });
 
   function shutdown() {
     console.log("Shutting down...");
-    server.close(() => process.exit(0));
+    server.close(async () => {
+      try {
+        await requestTelemetry?.shutdown();
+      } catch {
+        console.error("Could not flush redirect request telemetry");
+      }
+      process.exit(0);
+    });
     setTimeout(() => {
       console.error("Forcibly shutting down server");
       process.exit(1);
