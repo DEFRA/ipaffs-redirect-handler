@@ -33,8 +33,6 @@ variables:
     value: 24.13.1
   - name: dockerFile
     value: service/Dockerfile
-  - name: updateManifest
-    value: false
 
 stages:
   - template: /pipelines/templates/node-template.yaml@ipaffs-infra
@@ -43,6 +41,7 @@ stages:
       nodeVersion: "${{ variables.nodeVersion }}"
       serviceName: "${{ variables.serviceName }}"
       dockerFile: "${{ variables.dockerFile }}"
+      manifestPlatformRelease: ms-identity-redirect-handler
       runPlaywrightTests: true
       sonarAnalysis: true
       sonarReferenceBranch: master
